@@ -49,3 +49,20 @@ weapon p_rock  g_rock  --tag-muzzle tag_flash   # grenade launcher
 weapon p_rock2 g_rock2 --tag-muzzle tag_flash   # rocket launcher
 weapon p_light g_light --tag-muzzle tag_flash   # thunderbolt
 weapon p_axe   g_axe                            # axe
+
+# The first-person weapons. The LibreQuake view models without a rig are animated with shape keys (IQM has none): `kick` moves the whole gun
+# (it is a rigid motion, which bake_shape_keys.py turns into the animation of one bone and checks), `flame` shows a mesh muzzle flash (it
+# is cut out: the game puts a sprite on the barrel's `tag_flash`). Frames are the MDL's, 0 is the idle pose and 1 to 6 are a shot, so the
+# game's `weaponframe` drives them unchanged.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+shapekey_viewmodel() {
+  local name="$1" source="$2" frames="$3" tag="$4"
+  run "$sources/$source.mdl.blend" bake_shape_keys.py --output "$work/$name.blend" --drop-key flame --last-frame "$frames"
+  run "$work/$name.blend" export_iqm.py \
+    --output "$progs/$name.iqm" --normals smooth --material-prefix progs/ --sequence-name fire --last-frame "$frames" \
+    --tag-on "gun:tag_flash=$tag" --strip-groups flame
+}
+
+shapekey_viewmodel v_shot v_shot 8 23,0,-8.63   # shotgun: 8 frames, the muzzle is the front of the barrel
