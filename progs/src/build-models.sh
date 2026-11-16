@@ -58,11 +58,18 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 shapekey_viewmodel() {
-  local name="$1" source="$2" frames="$3" tag="$4"
-  run "$sources/$source.mdl.blend" bake_shape_keys.py --output "$work/$name.blend" --drop-key flame --last-frame "$frames"
+  local name="$1" source="$2" frames="$3" tag="$4" effects="$5"
+  shift 5
+  local drop=() key
+  for key in ${effects//,/ }; do drop+=(--drop-key "$key"); done
+  run "$sources/$source.mdl.blend" bake_shape_keys.py --output "$work/$name.blend" "${drop[@]}" --last-frame "$frames" "$@"
   run "$work/$name.blend" export_iqm.py \
     --output "$progs/$name.iqm" --normals smooth --material-prefix progs/ --sequence-name fire --last-frame "$frames" \
-    --tag-on "gun:tag_flash=$tag" --strip-groups flame
+    --tag-on "gun:tag_flash=$tag" --strip-groups "$effects"
 }
 
-shapekey_viewmodel v_shot v_shot 8 23,0,-8.63   # shotgun: 8 frames, the muzzle is the front of the barrel
+# name, source, frames, muzzle (x,y,z in model space), the shape keys that are mesh flashes, and anything for bake_shape_keys.py
+shapekey_viewmodel v_shot  v_shot  8 23,0,-8.63   flame          # shotgun: the muzzle is the front of the barrel
+shapekey_viewmodel v_shot2 v_shot2 8 17.5,0,-8.18 flame1,flame2  # super shotgun: between the two barrels
+shapekey_viewmodel v_rock  v_rock  8 29,0,-12.15  fire --max-error 0.6   # grenade launcher: its recoil turns the whole gun by a lot, a bone is off by half a unit at the worst frame
+shapekey_viewmodel v_rock2 v_rock2 7 42.3,0,-15.31 flame         # rocket launcher: no recoil, only the flash
