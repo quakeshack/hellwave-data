@@ -50,26 +50,33 @@ weapon p_rock2 g_rock2 --tag-muzzle tag_flash   # rocket launcher
 weapon p_light g_light --tag-muzzle tag_flash   # thunderbolt
 weapon p_axe   g_axe                            # axe
 
-# The first-person weapons. The LibreQuake view models without a rig are animated with shape keys (IQM has none): `kick` moves the whole gun
-# (it is a rigid motion, which bake_shape_keys.py turns into the animation of one bone and checks), `flame` shows a mesh muzzle flash (it
-# is cut out: the game puts a sprite on the barrel's `tag_flash`). Frames are the MDL's, 0 is the idle pose and 1 to 6 are a shot, so the
-# game's `weaponframe` drives them unchanged.
+# The first-person weapons. Frames are the MDL's (0 is the idle pose, the next ones a shot), so the game's `weaponframe` drives them unchanged.
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
+# A LibreQuake view model without a rig is animated with shape keys, which IQM cannot store (a recoil, the barrels of the nailgun, a mesh muzzle
+# flash). `bake_shape_keys.py` turns the rigid motion of its pieces into bones and checks it; the flashes are cut out (the game puts a sprite on the
+# barrel's `tag_flash`).
+#   name, source, frames, muzzle (x,y,z in model space), the groups to strip (the flashes), then options of bake_shape_keys.py
 shapekey_viewmodel() {
-  local name="$1" source="$2" frames="$3" tag="$4" effects="$5"
+  local name="$1" source="$2" frames="$3" tag="$4" strip="$5"
   shift 5
-  local drop=() key
-  for key in ${effects//,/ }; do drop+=(--drop-key "$key"); done
-  run "$sources/$source.mdl.blend" bake_shape_keys.py --output "$work/$name.blend" "${drop[@]}" --last-frame "$frames" "$@"
+  run "$sources/$source.mdl.blend" bake_shape_keys.py --output "$work/$name.blend" --last-frame "$frames" "$@"
   run "$work/$name.blend" export_iqm.py \
     --output "$progs/$name.iqm" --normals smooth --material-prefix progs/ --sequence-name fire --last-frame "$frames" \
-    --tag-on "gun:tag_flash=$tag" --strip-groups "$effects"
+    --tag-on "gun:tag_flash=$tag" --strip-groups "$strip"
 }
 
-# name, source, frames, muzzle (x,y,z in model space), the shape keys that are mesh flashes, and anything for bake_shape_keys.py
-shapekey_viewmodel v_shot  v_shot  8 23,0,-8.63   flame          # shotgun: the muzzle is the front of the barrel
-shapekey_viewmodel v_shot2 v_shot2 8 17.5,0,-8.18 flame1,flame2  # super shotgun: between the two barrels
-shapekey_viewmodel v_rock  v_rock  8 29,0,-12.15  fire --max-error 0.6   # grenade launcher: its recoil turns the whole gun by a lot, a bone is off by half a unit at the worst frame
-shapekey_viewmodel v_rock2 v_rock2 7 42.3,0,-15.31 flame         # rocket launcher: no recoil, only the flash
+shapekey_viewmodel v_shot  v_shot  8 23,0,-8.63   flame          --drop-key flame                    # shotgun: the muzzle is the front of the barrel
+shapekey_viewmodel v_shot2 v_shot2 8 17.5,0,-8.18 flame1,flame2  --drop-key flame1 --drop-key flame2   # super shotgun: between the two barrels
+shapekey_viewmodel v_rock  v_rock  8 29,0,-12.15  fire           --drop-key fire --max-error 0.6        # grenade launcher: its recoil turns the whole gun by a lot, a bone is off by half a unit at the worst frame
+shapekey_viewmodel v_rock2 v_rock2 7 45,0,-15.8   flame          --drop-key flame                    # rocket launcher: no recoil, only the flash (the object is moved and turned a little: the muzzle is in world space)
+# nailgun: the barrels move in pieces (one bone each), two flashes at the two barrels, one muzzle between them
+shapekey_viewmodel v_nail  v_nail  9 38,0,-13.87  fire1,fire2    --split --drop-key fire1 --drop-key fire2
+# thunderbolt: the claws are pieces too; the glow between them is the muzzle
+shapekey_viewmodel v_light v_light 5 22.2,0,-11.72 flame1,flame2 --split --drop-key flame1 --drop-key flame2
+# super nailgun: has a rig (the spinning barrel) and a shape-key recoil on top; both are fitted, the rig is replaced
+shapekey_viewmodel v_nail2 v_nail2 9 43,0,-16.1   flameH,flameL,flameOFF,flame --mesh v_nail2.001 --split --drop-key flameH --drop-key flameL --drop-key flameOFF --drop-group flame
+
+# The axe has a rig (arm and hand) and no shape keys: it exports as it is.
+run "$sources/v_axe.mdl.blend" export_iqm.py --output "$progs/v_axe.iqm" --normals smooth --material-prefix progs/ --sequence-name swing --last-frame 10
