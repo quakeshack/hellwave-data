@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds Hellwave's player and weapon models (IQM) from the LibreQuake sources into progs/.
+# Rebuilds Hellwave's player, weapon and monster models (IQM) from the LibreQuake sources into progs/.
 #
 #   LQ=/path/to/LibreQuake TOOLS=/path/to/qs-tools/blender progs/src/build-models.sh
 #
@@ -80,3 +80,48 @@ shapekey_viewmodel v_nail2 v_nail2 9 43,0,-16.1   flameH,flameL,flameOFF,flame -
 
 # The axe has a rig (arm and hand) and no shape keys: it exports as it is.
 run "$sources/v_axe.mdl.blend" export_iqm.py --output "$progs/v_axe.iqm" --normals smooth --material-prefix progs/ --sequence-name swing --last-frame 10
+
+# The monsters. Game code drives them by frame number (the `$frame` lines of their QuakeC), so every export is checked against
+# LibreQuake's current MDL of the same monster, frame by frame (check_mdl.py): a frame range off by one plays every animation a pose
+# late and fails here. `--glow` keeps the pixels the engine draws unlit on an MDL (the enforcer's and the ogre's lights) unlit.
+#   name, the `$frame` file in qcsrc/monsters, the looping animations, the --tolerance of the check (units beyond the MDL's quantization),
+#   then options of export_iqm.py, then `--` and options of check_mdl.py
+monster() {
+  local name="$1" frames="$2" loops="$3" tolerance="$4"
+  shift 4
+  local export_options=() check_options=()
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do export_options+=("$1"); shift; done
+  [ $# -gt 0 ] && shift
+  check_options=("$@")
+  run "$sources/$name.mdl.blend" export_iqm.py \
+    --output "$progs/$name.iqm" --frames "$LQ/qcsrc/monsters/$frames.qc" --loop "$loops" \
+    --normals smooth --material-prefix progs/ --glow "$LQ/lq1/gfx/palette.lmp" "${export_options[@]}"
+  python3 -I "$TOOLS/check_mdl.py" "$progs/$name.iqm" "$LQ/lq1/progs/$name.mdl" --tolerance "$tolerance" "${check_options[@]}"
+}
+
+monster soldier  grunt      stand,run,prowl     1.0
+monster dog      rottweiler stand,walk,run      1.0
+monster knight   knight     stand,walk,runb     1.0
+monster wizard   scrag      hover,fly           1.0   # its skin is not palette-exact (truecolor): no glow, and the exporter says so
+# The key ranges of these start a frame before the first `$frame`.
+# LibreQuake's zombie.mdl carries 52 frames past the 198 of its animations (an export to Blender's default end, 250): they are not compared.
+monster zombie   zombie     stand,walk,run      1.0   --first-frame 1 --last-frame 198 -- --mdl-frames 198
+monster hknight  hellknight stand,walk,run      1.0   --first-frame 1 --last-frame 166
+monster ogre     ogre       stand,walk,run      1.0   --first-frame 1 --last-frame 147
+# The enforcer's rig uses dual quaternion skinning ("preserve volume"); the engine blends linearly, which moves vertices by up to
+# 2.4 units in its death (frame 94). Accepted on 2026-11-20; the exporter prints the difference.
+monster enforcer enforcer   stand,walk,run      2.5   --allow-linear-skinning
+# 39 of the fiend's vertices have more than four influences and lose up to 9.5% of their weight.
+monster demon    fiend      stand,walk,run      1.5
+# The shambler's Rigify deform bones are Bendy Bones: each becomes one joint per segment endpoint (613 joints in all). A vertex on two of
+# them has up to eight influences and keeps four.
+monster shambler shambler   stand,walk,run      2.0
+# LibreQuake's vore source is not what its MDL (2024) was made from: it sits 5.5 units lower (the MDL's feet stand on the bottom of the
+# game's hull, -24), lacks a small part (10 vertices, 12 triangles) and its attack (frames 0 to 10) is another take, its arm up to 6.6
+# units from the MDL's. Raised, and only its own vertices are checked; pain, death and walk are within 2.4 units.
+monster shalrath vore       walk                7.0   --translate 0,0,5.5 -- --ignore-mdl-extras
+# Chthon's MDL is 3.5 units from its own source (Blender against the MDL), which the IQM follows.
+monster boss     chthon     walk                2.5   --first-frame 1 --last-frame 106
+
+# Not here: the spawn (tarbaby). Its scream, tentacles and swell before it bursts are shape keys that move it non-rigidly, which IQM
+# cannot store; it stays the MDL.
