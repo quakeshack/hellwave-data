@@ -13021,7 +13021,7 @@
 // entity 352
 {
 "classname" "light"
-"origin" "1496 1104 520"
+"origin" "1496 1112 520"
 "_color" "171 139 163"
 }
 // entity 353
@@ -13110,7 +13110,7 @@
 // entity 365
 {
 "classname" "light"
-"origin" "1496 1432 520"
+"origin" "1496 1440 520"
 "light" "250"
 "color" "171 139 163"
 "_color" "171 139 163"
