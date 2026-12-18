@@ -10,7 +10,10 @@
     "FLAT_CONS1_1": {
       "luminance": "textures/doom/flat_cons1_1_l.png",
       "normal": "textures/doom/flat_cons1_1_n.png",
-      "specular": "textures/doom/flat_cons1_1_s.png"
+      "specular": "textures/doom/flat_cons1_1_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "FLAT_TLITE6_1": {
       "luminance": "textures/doom/flat_tlite6_1_l.png"
@@ -20,7 +23,11 @@
     },
     "FLAT_FLAT5_4": {
       "normal": "textures/doom/flat_flat5_4_n.png",
-      "specular": "textures/doom/flat_flat5_4_s.png"
+      "specular": "textures/doom/flat_flat5_4_s.png",
+      "reflectivity": 0.15,
+      "roughness": 0.6,
+      "specularFactor": 0.1,
+      "probeLight": 0.05
     },
     "LITE4": {
       "luminance": "textures/doom/lite4_l.png"
@@ -33,11 +40,17 @@
     },
     "COMPSPAN": {
       "specular": "textures/doom/compspan_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5,
       "normal": "textures/doom/compspan_n.png"
     },
     "COMPTALL": {
       "luminance": "textures/doom/comptall_l.png",
       "specular": "textures/doom/comptall_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5,
       "normal": "textures/doom/comptall_n.png",
       "diffuse": "textures/doom/comptall_d.png"
     },
@@ -47,76 +60,137 @@
     "DOOMWALL03": {
       "diffuse": "textures/doom/test/doomwall03_b01_fin.png",
       "specular": "textures/doom/test/doomwall03_s01_fin.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5,
       "normal": "textures/doom/test/doomwall03_local01_fin.png"
     },
     "BRICK7787": {
       "diffuse": "textures/doom/test/7787_d.jpg",
       "normal": "textures/doom/test/7787_n.png",
-      "specular": "textures/doom/test/7787_s.jpg"
+      "specular": "textures/doom/test/7787_s.jpg",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "doomwall03": {
       "diffuse": "textures/test/doomwall03_b01_fin.png",
       "specular": "textures/test/doomwall03_s01_fin.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5,
       "normal": "textures/test/doomwall03_local01_fin.png"
     },
     "STARTAN3": {
       "normal": "textures/doom/startan3_n.png",
-      "specular": "textures/doom/startan3_s.png"
+      "specular": "textures/doom/startan3_s.png",
+      "reflectivity": 0.02,
+      "roughness": 0.67,
+      "specularFactor": 0.25,
+      "probeLight": 0.5
     },
     "STARG3y": {
       "diffuse": "textures/test/doomwall03_b01_fin.png",
       "specular": "textures/test/doomwall03_s01_fin.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5,
       "normal": "textures/test/doomwall03_local01_fin.png"
     },
     "STARG3": {
       "normal": "textures/doom/startan3_n.png",
-      "specular": "textures/doom/startan3_s.png"
+      "specular": "textures/doom/startan3_s.png",
+      "reflectivity": 0.02,
+      "roughness": 0.67,
+      "specularFactor": 0.25,
+      "probeLight": 0.5
     },
     "FLAT_FLOOR4_8": {
       "width": 64,
       "height": 64,
       "diffuse": "textures/doom/flat_floor4_8_d.png",
       "normal": "textures/doom/flat_floor4_8_n.png",
-      "specular": "textures/doom/flat_floor4_8_s.png"
+      "specular": "textures/doom/flat_floor4_8_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "FLAT_FLOOR5_1": {
       "width": 64,
       "height": 64,
       "diffuse": "textures/doom/flat_floor4_8_d.png",
       "normal": "textures/doom/flat_floor4_8_n.png",
-      "specular": "textures/doom/flat_floor4_8_s.png"
+      "specular": "textures/doom/flat_floor4_8_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "FLAT_FLOOR5_3": {
       "width": 64,
       "height": 64,
       "diffuse": "textures/doom/flat_floor4_8_d.png",
       "normal": "textures/doom/flat_floor4_8_n.png",
-      "specular": "textures/doom/flat_floor4_8_s.png"
+      "specular": "textures/doom/flat_floor4_8_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "METAL": {
       "diffuse": "textures/doom/metal_d.png",
       "normal": "textures/doom/metal_n.png",
-      "specular": "textures/doom/metal_s.png"
+      "specular": "textures/doom/metal_s.png",
+      "reflectivity": 0.2,
+      "roughness": 0.33,
+      "probeLight": 0.67
+    },
+    "SHAWN2": {
+      "width": 64,
+      "height": 128,
+      "normal": "textures/doom/shawn2_n.png",
+      "specular": "textures/doom/shawn2_s.png",
+      "reflectmask": "textures/doom/shawn2_s.png",
+      "reflectivity": 0.5,
+      "roughness": 0.2
+    },
+    "SUPPORT3": {
+      "reflectivity": 0.03,
+      "probeLight": 0.67,
+      "roughness": 0.33
     },
     "SP_ROCK1": {
       "normal": "textures/doom/rock_n.png",
-      "specular": "textures/doom/rock_s.png"
+      "specular": "textures/doom/rock_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "SP_ROCK2": {
       "normal": "textures/doom/rock_n.png",
-      "specular": "textures/doom/rock_s.png"
+      "specular": "textures/doom/rock_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "ROCKRED1": {
       "normal": "textures/doom/rock_n.png",
-      "specular": "textures/doom/rock_s.png"
+      "specular": "textures/doom/rock_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "ROCKRED2": {
       "normal": "textures/doom/rock_n.png",
-      "specular": "textures/doom/rock_s.png"
+      "specular": "textures/doom/rock_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "ROCKRED3": {
       "normal": "textures/doom/rock_n.png",
-      "specular": "textures/doom/rock_s.png"
+      "specular": "textures/doom/rock_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     },
     "*slime0": {
       "flags": ["MF_FULLBRIGHT", "MF_TURBULENT", "MF_REFRACT"],
@@ -126,7 +200,10 @@
     },
     "BROWN1": {
       "normal": "textures/doom/brown1_n.png",
-      "specular": "textures/doom/brown1_s.png"
+      "specular": "textures/doom/brown1_s.png",
+      "reflectivity": 0.03,
+      "roughness": 0.5,
+      "specularFactor": 0.5
     }
   }
 }
