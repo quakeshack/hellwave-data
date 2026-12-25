@@ -1,0 +1,8 @@
+{
+  "scale": 0.42,
+  "blend": "alpha",
+  "orientation": "parallelOriented",
+  "repeat": 1,
+  "interpolate": true,
+  "lit": true
+}

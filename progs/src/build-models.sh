@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds Hellwave's player, weapon and monster models (IQM) from the LibreQuake sources into progs/.
+# Rebuilds Hellwave's player, weapon, turret and monster models (IQM) from the LibreQuake sources into progs/.
 #
 #   LQ=/path/to/LibreQuake TOOLS=/path/to/qs-tools/blender progs/src/build-models.sh
 #
@@ -80,6 +80,31 @@ shapekey_viewmodel v_nail2 v_nail2 9 43,0,-16.1   flameH,flameL,flameOFF,flame -
 
 # The axe has a rig (arm and hand) and no shape keys: it exports as it is.
 run "$sources/v_axe.mdl.blend" export_iqm.py --output "$progs/v_axe.iqm" --normals smooth --material-prefix progs/ --sequence-name swing --last-frame 10
+
+# The turret, a Super Nailgun on a tripod: build-turret.py makes its parts from the world model, which is closed all around (the first-person one
+# lacks a strip below the barrels). The barrels spin while it shoots (`fire`, 24 frames, FIRE_FRAMES in build-turret.py). The base wears the skin
+# of the gun. The ghosts of the preview are both parts in one, painted green and red.
+turret_part() {
+  local part="$1" output="$2"
+  shift 2
+  blender -b "$sources/g_nail2.mdl.blend" --python-exit-code 1 --python "$here/build-turret.py" -- --part "$part" --output "$work/$output.blend" "$@"
+}
+
+turret_part gun turret_gun
+{ echo idle; for ((i = 1; i <= 24; i++)); do echo "fire$i"; done; } > "$work/turret_gun.frames"
+run "$work/turret_gun.blend" export_iqm.py --output "$progs/turret_gun.iqm" --normals smooth --material-prefix progs/ \
+  --frames "$work/turret_gun.frames" --loop fire --fps 20 --tag-on gun:tag_flash=16.6,0,0
+
+turret_part base turret_base
+run "$work/turret_base.blend" export_attachment.py --output "$progs/turret_base.iqm" --normals smooth --material-prefix progs/
+
+turret_ghost() {
+  turret_part ghost "$1" --tint "$2" --skin "$work/$1.png"
+  run "$work/$1.blend" export_attachment.py --output "$progs/$1.iqm" --normals smooth --material-prefix progs/
+}
+
+turret_ghost turret_ghost         0.35,1,0.4
+turret_ghost turret_ghost_blocked 1,0.25,0.2
 
 # The monsters. Game code drives them by frame number (the `$frame` lines of their QuakeC), so every export is checked against
 # LibreQuake's current MDL of the same monster, frame by frame (check_mdl.py): a frame range off by one plays every animation a pose
